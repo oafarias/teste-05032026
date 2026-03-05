@@ -1,0 +1,32 @@
+name: Deploy to DigitalOcean VM
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@master
+        with:
+            host: ${{  secrets.HOST  }}
+            username: ${{  secrets.USER  }}
+            key: ${{  secrets.SSH_KEY  }}
+            script: |
+                mkdir -p ~/app
+                cd ~/app
+
+                docker rm -f $(docker ps -aq) || true
+                if [ ! -d ".git" ]; then
+                    echo "Clonando respositorio pela primeira vez..."
+                    git clone https://github.com/oafarias/teste-05062026.git .
+                else
+                    echo "Atualizando repositório..."
+                    git pull origin main
+                fi
+
+                docker compose down
+                docker compose up -d --build

@@ -1,0 +1,8 @@
+versio: '3.8'
+
+servicers:
+  web:
+    build: .
+    ports:
+      - "8000:5000"
+    restart: always
